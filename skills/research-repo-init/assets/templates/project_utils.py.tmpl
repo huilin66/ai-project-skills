@@ -1,0 +1,95 @@
+"""Shared path, environment, run-metadata, and experiment ledger helpers for {{PROJECT_NAME}}."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Mapping, Optional
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+class ResearchRepoError(RuntimeError):
+    """Raised when configuration or experiment metadata is missing or invalid."""
+
+
+def load_env_file(env_path: Optional[Path] = None) -> Dict[str, str]:
+    """Parse key=value pairs from a .env file using standard library only."""
+    path = env_path or (PROJECT_ROOT / ".env")
+    values: Dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        values[key.strip()] = val.strip().strip('"').strip("'")
+    return values
+
+
+def resolve_env_path(
+    var_name: str,
+    default: Optional[Path] = None,
+    env_path: Optional[Path] = None,
+) -> Path:
+    """Resolve a machine-local path from environment variables, .env, or a fallback."""
+    value = os.environ.get(var_name) or load_env_file(env_path).get(var_name)
+    if value:
+        raw = Path(value).expanduser()
+        return raw.resolve() if raw.is_absolute() else (PROJECT_ROOT / raw).resolve()
+    if default is not None:
+        return default.expanduser().resolve()
+    raise ResearchRepoError(
+        f"Missing required path '{var_name}'. Set it in your environment or .env file."
+    )
+
+
+def file_sha256(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    """Compute SHA-256 hex digest for a checkpoint or data artifact."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while True:
+            chunk = handle.read(chunk_size)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_run_config(output_dir: Path, payload: Mapping[str, Any]) -> Path:
+    """Persist run metadata as config.json inside an experiment output directory."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    record = dict(payload)
+    record.setdefault("recorded_at", datetime.now(timezone.utc).isoformat())
+    config_path = output_dir / "config.json"
+    config_path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return config_path
+
+
+def append_experiment_record(ledger_path: Path, row: Mapping[str, Any]) -> None:
+    """Append an experiment row to docs/experiments.csv preserving header columns."""
+    if not ledger_path.is_file():
+        raise ResearchRepoError(f"Experiment ledger does not exist: {ledger_path}")
+    with ledger_path.open("r", encoding="utf-8", newline="") as handle:
+        header = next(csv.reader(handle), None)
+    if not header:
+        raise ResearchRepoError(f"Experiment ledger has no header row: {ledger_path}")
+
+    serialized: Dict[str, str] = {}
+    for col in header:
+        value = row.get(col, "")
+        if value is None:
+            serialized[col] = ""
+        elif isinstance(value, (dict, list)):
+            serialized[col] = json.dumps(value, ensure_ascii=False)
+        else:
+            serialized[col] = str(value)
+
+    with ledger_path.open("a", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=header)
+        writer.writerow(serialized)

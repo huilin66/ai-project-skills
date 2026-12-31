@@ -1,0 +1,11 @@
+# Agent Instructions for {{PROJECT_NAME}}
+
+Follow these repository rules across all coding agents and sessions:
+
+1. **Preserve canonical directory naming**: Keep `configs/`, `docs/`, `demo/`, `tools/`, `scripts/`, `tests/`, `outputs/`, `weights/`, and `{{VENDOR_DIR}}/` consistent. Do not create duplicate singular/variant folders (`config/`, `doc/`, `weight/`, `output/`, `results/`).
+2. **Never hardcode machine-local paths**: Resolve `DATA_ROOT`, `OUTPUT_ROOT`, and `WEIGHTS_ROOT` from environment variables or `.env` (via `tools/project_utils.py`). Never commit `.env`.
+3. **Keep upstream repositories isolated**: Manage external or forked codebases under `{{VENDOR_DIR}}/` via Git submodules rather than copying them into `tools/`.
+4. **Log experiments and run metadata**: Record major runs in `docs/experiments.csv` and write `config.json` inside `outputs/<exp_id>/` for reproducibility.
+5. **Test core utilities**: Run `pytest tests` (or `python -m unittest discover -s tests`) after modifying shared modules in `tools/`.
+6. **Keep Git clean**: Never commit datasets, checkpoints (`*.pt`, `*.pth`, `*.ckpt`, `*.safetensors`), logs, or heavy artifacts under `outputs/` or `weights/`.
+7. **Follow and maintain living docs**: Place new files according to the repository structure in `README.md`, and update `README.md` when adding or reorganizing directories/modules. Keep `PLAN.md`, `DATA.md`, and `handoff.md` up to date when milestones, data schemas, or key technical decisions change.

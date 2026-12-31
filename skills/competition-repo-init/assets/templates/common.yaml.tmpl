@@ -1,0 +1,31 @@
+# Shared experiment configuration for {{PROJECT_NAME}}
+# Verify dataset.id, split settings, and label/class definitions before formal runs.
+
+project:
+  name: {{PROJECT_NAME}}
+  task_profile: {{TASK_PROFILE}}
+
+# Dataset version IDs isolate generated splits, staged datasets, and runs.
+dataset:
+  id: {{DATASET_ID}}
+
+# One frozen split under data/splits/<dataset.id>/ is reused across all models.
+split:
+  val_fraction: 0.2
+  seed: 42
+
+modalities:
+{{MODALITIES_YAML}}
+
+evaluation:
+  primary_metric: {{METRIC}}
+
+submission:
+  format: {{SUBMISSION_FORMAT}}
+
+baseline:
+  epochs: 50
+  batch_size: 16
+  workers: 4
+  seed: 0
+  device: null

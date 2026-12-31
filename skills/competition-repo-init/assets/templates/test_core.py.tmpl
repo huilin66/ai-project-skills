@@ -1,0 +1,64 @@
+"""Core unit tests for {{PROJECT_NAME}} utilities and registries."""
+
+from __future__ import annotations
+
+import csv
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+TOOLS_DIR = Path(__file__).resolve().parents[1]
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import project_utils as pu  # noqa: E402
+
+
+class TestProjectUtils(unittest.TestCase):
+    def test_normalize_dataset_id(self) -> None:
+        self.assertEqual(pu.normalize_dataset_id(" phase1_train_2000 "), "phase1_train_2000")
+        with self.assertRaises(pu.CompetitionError):
+            pu.normalize_dataset_id("../escape")
+
+    def test_run_config_roundtrip_and_sha256(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run_dir = root / "runs" / "phase1" / "exp01"
+            ckpt = run_dir / "weights" / "best.pt"
+            ckpt.parent.mkdir(parents=True, exist_ok=True)
+            ckpt.write_bytes(b"mock-checkpoint-bytes")
+
+            pu.write_run_config(run_dir, {"model_type": "baseline", "modality": "rgb"})
+            loaded = pu.load_run_config(ckpt, stop_at=root)
+            self.assertEqual(loaded["model_type"], "baseline")
+            self.assertEqual(loaded["modality"], "rgb")
+            self.assertEqual(len(pu.file_sha256(ckpt)), 64)
+
+    def test_fixed_split_is_deterministic_and_sticky(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            split_path = Path(tmp) / "split.json"
+            ids = [f"sample_{i:03d}" for i in range(20)]
+            first = pu.create_fixed_split(ids, split_path, val_fraction=0.2, seed=42)
+            second = pu.create_fixed_split(ids, split_path, val_fraction=0.5, seed=99)
+            self.assertEqual(first, second)
+            self.assertEqual(first["train_count"] + first["val_count"], 20)
+            self.assertEqual(set(first["train"]).intersection(first["val"]), set())
+
+    def test_append_csv_registry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            reg = Path(tmp) / "registry.csv"
+            reg.write_text("submission_id,offline_{{METRIC}},notes\n", encoding="utf-8")
+            pu.append_csv_registry(
+                reg,
+                {"submission_id": "exp01", "offline_{{METRIC}}": 0.75, "notes": {"tta": True}},
+            )
+            with reg.open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["submission_id"], "exp01")
+            self.assertEqual(rows[0]["offline_{{METRIC}}"], "0.75")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,20 @@
+# {{PROJECT_NAME}} — Documentation & Delivery Index
+
+Keep official competition rules, technical reports, and final submission
+packaging notes organized here.
+
+| Path | Purpose |
+| :--- | :--- |
+| `docs/rules/` | Official competition specifications and attachments (read-only) |
+| `docs/report/` | Technical report source (`.md` / `.tex`) and exported `.pdf` |
+| `handoff.md` | Living engineering roadmap, experiment decisions, and known pitfalls |
+| `submissions/registry.csv` | Complete submission history with checkpoint hashes and offline/online `{{METRIC}}` |
+| `submissions/registry_postprocess.csv` | Offline validation post-processing / TTA / ensemble sweep records |
+
+## Final Delivery Checklist
+
+- [ ] Codebase clean (`git status` free of untracked scratch files)
+- [ ] All upstream model submodules pinned to exact commits (`git submodule status`)
+- [ ] Best checkpoint SHA-256 verified against `submissions/registry.csv`
+- [ ] Environment lockfile exported (`requirements.txt` / `environment.yml`)
+- [ ] End-to-end reproduction command verified on a clean environment

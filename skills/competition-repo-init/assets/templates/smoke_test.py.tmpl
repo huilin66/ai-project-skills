@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Fast repository & pipeline smoke test for {{PROJECT_NAME}}."""
+
+from __future__ import annotations
+
+import csv
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_required_paths() -> list[str]:
+    required = [
+        PROJECT_ROOT / ".gitignore",
+        PROJECT_ROOT / ".env.example",
+        PROJECT_ROOT / "configs" / "common.yaml",
+        PROJECT_ROOT / "submissions" / "registry.csv",
+        PROJECT_ROOT / "submissions" / "registry_postprocess.csv",
+        PROJECT_ROOT / "README.md",
+        PROJECT_ROOT / "handoff.md",
+        PROJECT_ROOT / "AGENTS.md",
+    ]
+    return [str(p.relative_to(PROJECT_ROOT)) for p in required if not p.is_file()]
+
+
+def check_registry_headers() -> list[str]:
+    errors: list[str] = []
+    for name in ("registry.csv", "registry_postprocess.csv"):
+        path = PROJECT_ROOT / "submissions" / name
+        with path.open("r", encoding="utf-8", newline="") as handle:
+            header = next(csv.reader(handle), [])
+        if not header or "checkpoint_sha256" not in header:
+            errors.append(f"Invalid header in submissions/{name}")
+    return errors
+
+
+def main() -> int:
+    missing = check_required_paths()
+    if missing:
+        print(f"[FAIL] Missing required files: {', '.join(missing)}", file=sys.stderr)
+        return 1
+
+    header_errors = check_registry_headers()
+    if header_errors:
+        for err in header_errors:
+            print(f"[FAIL] {err}", file=sys.stderr)
+        return 1
+
+    print("[OK] Repository structure and registry headers verified.")
+    print("[NEXT] Extend tools/smoke_test.py with a 1-2 epoch / tiny-subset end-to-end run.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

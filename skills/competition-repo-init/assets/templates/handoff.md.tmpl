@@ -1,0 +1,30 @@
+# Handoff: {{PROJECT_NAME}}
+
+> Created: {{CREATED_DATE}} | Task Profile: `{{TASK_PROFILE}}` | Primary Metric: `{{METRIC}}`
+
+## 1. Competition Objective
+
+- **Task**: Describe the target problem, input modalities (`{{MODALITIES_CSV}}`), and output format (`{{SUBMISSION_FORMAT}}`).
+- **Evaluation Metric**: `{{METRIC}}` (clarify exact calculation, tie-breakers, and stage-1 vs stage-2 splits).
+- **Constraints**: Inference time limit, hardware budget, external data / pretrained weight rules.
+
+## 2. Roadmap & Stages
+
+{{STAGE_LIST_MD}}
+
+## 3. Reproducibility Rules
+
+1. **Frozen Split**: All models evaluate on the exact same split under `data/splits/{{DATASET_ID}}/`.
+2. **Smoke Test First**: Never launch a full GPU run before a 1-2 epoch / tiny-subset smoke test passes end-to-end (including submission format verification).
+3. **Run Metadata**: Every training run writes `config.json` into `runs/<dataset_id>/<run_name>/`.
+4. **Registry Discipline**:
+   - Every submission is logged in `submissions/registry.csv` with `checkpoint_sha256` and `offline_{{METRIC}}`.
+   - Every offline post-processing / TTA / ensemble sweep is logged in `submissions/registry_postprocess.csv` with `selection_scope` explicitly marked.
+
+## 4. Technical Decisions & Findings
+
+- _Record key architectural choices, ablation outcomes, and rejected hypotheses here._
+
+## 5. Known Pitfalls & Open Questions
+
+- _Record data anomalies, label noise, OOM limits, and train/test distribution shifts here._

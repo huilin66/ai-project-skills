@@ -1,0 +1,14 @@
+# Agent Instructions for {{PROJECT_NAME}}
+
+Follow these repository rules across all coding agents and sessions:
+
+1. **Never hardcode machine-local paths**: Read `DATA_ROOT`, `TEST_ROOT`, and cache paths from environment variables or `.env` (via `tools/project_utils.py`). Never commit `.env`.
+2. **Preserve the frozen validation split**: Do not overwrite or regenerate `data/splits/<dataset_id>/` once formal experiments begin. Version new datasets under a new `dataset.id` in `configs/common.yaml`.
+3. **Run smoke tests before formal training**: Any new model, dataloader, or submission backend must pass a tiny-subset smoke test and `pytest tools/tests` before launching full runs.
+4. **Record run metadata**: Every training script must write `config.json` into its run directory under `runs/<dataset_id>/<run_name>/` so evaluation and submission scripts can resolve metadata from checkpoint paths.
+5. **Log every submission and sweep**:
+   - Append every generated submission to `submissions/registry.csv` with `checkpoint_sha256` and `offline_{{METRIC}}`.
+   - Append offline post-processing/TTA/ensemble sweeps to `submissions/registry_postprocess.csv` and explicitly mark `selection_scope` (`held-out` vs `in-sample`).
+6. **Keep upstream models isolated**: Add third-party or modified model repositories under `models/` as Git submodules instead of copying them into `tools/`.
+7. **Keep Git clean**: Never commit datasets, weights (`*.pt`, `*.pth`, `*.ckpt`, `*.safetensors`), submission archives (`*.zip`), or temporary caches. Keep `submissions/registry*.csv` tracked.
+8. **Follow and maintain `README.md` & `handoff.md`**: Place new files according to the directory structure documented in `README.md`. When adding or reorganizing directories/modules, update `README.md`; whenever a major technical decision, data finding, or milestone completes, update `handoff.md`.

@@ -1,0 +1,36 @@
+# Local environment & virtualenvs
+.env
+.venv/
+venv/
+
+# Large datasets, training outputs, checkpoints, and scratch files
+data/
+runs/
+checkpoints/
+tmp/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.bin
+*.h5
+*.parquet
+*.zip
+*.tar
+*.tar.gz
+
+# Submissions: ignore heavy artifacts, keep versioned CSV registries tracked
+submissions/*
+!submissions/registry.csv
+!submissions/registry_postprocess.csv
+
+# Python & IDE caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+.DS_Store

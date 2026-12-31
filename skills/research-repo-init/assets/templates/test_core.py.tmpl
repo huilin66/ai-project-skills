@@ -1,0 +1,60 @@
+"""Core unit tests for {{PROJECT_NAME}} utilities and experiment ledger."""
+
+from __future__ import annotations
+
+import csv
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+TOOLS_DIR = PROJECT_ROOT / "tools"
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import project_utils as pu  # noqa: E402
+
+
+class TestResearchProjectUtils(unittest.TestCase):
+    def test_load_env_and_resolve_path(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".env"
+            target = Path(tmp) / "dataset"
+            target.mkdir()
+            env_file.write_text(f"# comment\nDATA_ROOT={target}\n", encoding="utf-8")
+            resolved = pu.resolve_env_path("DATA_ROOT", env_path=env_file)
+            self.assertEqual(resolved, target.resolve())
+
+    def test_write_run_config_and_sha256(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "outputs" / "exp001"
+            cfg_path = pu.write_run_config(out_dir, {"exp_id": "exp001", "seed": 42})
+            data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            self.assertEqual(data["exp_id"], "exp001")
+            self.assertIn("recorded_at", data)
+            self.assertEqual(len(pu.file_sha256(cfg_path)), 64)
+
+    def test_append_experiment_record(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "experiments.csv"
+            ledger.write_text("exp_id,hypothesis,metrics_json,status\n", encoding="utf-8")
+            pu.append_experiment_record(
+                ledger,
+                {
+                    "exp_id": "exp001",
+                    "hypothesis": "baseline",
+                    "metrics_json": {"acc": 0.91},
+                    "status": "completed",
+                },
+            )
+            with ledger.open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["exp_id"], "exp001")
+            self.assertEqual(json.loads(rows[0]["metrics_json"])["acc"], 0.91)
+
+
+if __name__ == "__main__":
+    unittest.main()

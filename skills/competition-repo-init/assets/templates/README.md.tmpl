@@ -1,0 +1,48 @@
+# {{PROJECT_NAME}}
+
+> Task Profile: `{{TASK_PROFILE}}` | Primary Metric: `{{METRIC}}` | Modalities: `{{MODALITIES_CSV}}` | Submission Format: `{{SUBMISSION_FORMAT}}`
+
+## Repository Structure
+
+Keep new files organized according to this layout; update this section whenever
+top-level modules or stage directories change:
+
+```text
+{{PROJECT_NAME}}/
+├── configs/                  # Shared & framework-specific experiment configs (common.yaml)
+├── models/                   # Upstream/forked model repos managed as Git submodules (.gitmodules)
+├── tools/                    # Reusable Python utilities, training/eval/submission modules
+│   ├── project_utils.py      # Path resolution, split helpers, SHA-256 & CSV registry helpers
+│   ├── smoke_test.py         # Fast end-to-end sanity check
+│   └── tests/                # Unit tests (pytest tools/tests)
+├── scripts/                  # Thin stage-organized CLI/shell entry points
+{{STAGE_TREE_MD}}
+│   └── smoke_test.sh
+├── submissions/              # Submission outputs (archives ignored; registry*.csv tracked)
+│   ├── registry.csv          # Submission ledger (checkpoint SHA-256, offline/online {{METRIC}})
+│   └── registry_postprocess.csv  # Offline TTA/NMS/threshold/ensemble sweep ledger
+├── reports/                  # Data audits, dataset diffs, distribution & error analyses
+├── docs/                     # Official rules, technical report, final delivery index
+├── data/                     # [gitignored] Frozen splits & staged datasets by dataset.id
+├── runs/                     # [gitignored] Training runs & per-run config.json
+├── checkpoints/              # [gitignored] Standalone pretrained/exported weights
+├── .env.example              # Machine-local path template (copy to .env)
+├── handoff.md                # Living roadmap, technical decisions & pitfalls
+└── AGENTS.md                 # Cross-harness repository rules
+```
+
+## Quick Start
+
+1. Copy `.env.example` to `.env` and set `DATA_ROOT` / `TEST_ROOT`.
+2. Verify `configs/common.yaml` (`dataset.id`, split settings, modalities, and label schema).
+3. Run the smoke test and unit tests:
+   ```bash
+   python tools/smoke_test.py
+   pytest tools/tests
+   ```
+
+## Key Documents
+
+- Engineering roadmap & decisions: [handoff.md](./handoff.md)
+- Repository rules for coding agents: [AGENTS.md](./AGENTS.md)
+- Competition docs & delivery checklist: [docs/README.md](./docs/README.md)

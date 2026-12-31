@@ -1,0 +1,21 @@
+# Dataset Specification: {{PROJECT_NAME}}
+
+## 1. Source & Access
+
+- Local path is configured via `DATA_ROOT` in `.env` (never committed).
+- Record dataset source, version, license, and download/preparation steps here.
+
+## 2. Directory Structure
+
+```text
+${DATA_ROOT}/
+├── raw/
+├── processed/
+└── splits/
+```
+
+## 3. Schema & Conventions
+
+- **Modalities / Fields**: Document image formats, coordinate frames, tabular columns, or sensor specs.
+- **Labels / Annotations**: Document class IDs, label schema, and known edge cases.
+- **Preprocessing**: Document normalization, filtering, invalid-value handling, and split rules.

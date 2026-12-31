@@ -1,0 +1,48 @@
+# {{PROJECT_NAME}}
+
+> Profile: `{{RESEARCH_PROFILE}}` | Created: {{CREATED_DATE}}
+
+## Overview
+
+Briefly summarize the research problem, method/system architecture, and key results.
+
+## Repository Structure
+
+Keep new files organized according to this layout; update this section whenever
+top-level directories or major modules change:
+
+```text
+{{PROJECT_NAME}}/
+├── configs/                  # YAML/JSON experiment and pipeline configurations
+├── tools/                    # Reusable Python modules and helpers
+├── scripts/                  # Runnable workflow scripts
+├── tests/                    # Unit tests (pytest tests)
+├── demo/                     # Reproducible demo scripts and lightweight examples
+├── docs/                     # Specifications, docs/experiments.csv, paper/report assets
+├── {{VENDOR_DIR}}/           # External or forked repos managed as Git submodules
+├── data/                     # [gitignored] Local datasets (or via DATA_ROOT in .env)
+├── outputs/                  # [gitignored] Experiment runs, figures, exported results
+├── weights/                  # [gitignored] Pretrained and trained checkpoints
+├── logs/ & tmp/              # [gitignored] Runtime logs and temporary scratch files
+├── pyproject.toml            # Project metadata & pytest configuration
+├── PLAN.md                   # Research roadmap & milestones
+├── DATA.md                   # Dataset schema & preprocessing conventions
+├── handoff.md                # Living engineering & experiment handoff notes
+└── AGENTS.md                 # Cross-harness repository rules
+```
+
+## Quick Start
+
+1. Copy `.env.example` to `.env` and configure `DATA_ROOT`.
+2. Install dependencies (`pip install -e ".[dev]"` or your conda/uv environment).
+3. Run unit tests:
+   ```bash
+   pytest tests
+   ```
+
+## Living Documents
+
+- Roadmap & milestones: [PLAN.md](./PLAN.md)
+- Dataset conventions: [DATA.md](./DATA.md)
+- Engineering & experiment handoff: [handoff.md](./handoff.md)
+- Agent rules: [AGENTS.md](./AGENTS.md)
